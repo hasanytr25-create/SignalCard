@@ -1,0 +1,3864 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Trade Signal Card</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
+
+<style>
+:root{
+  --bg:#020408;
+  --card:#0a111a;
+  --cyan:#00eaff;
+  --green:#00ff9a;
+  --red:#ff3158;
+  --yellow:#ffe14a;
+  --orange:#ff9d3d;
+  --text:#f2fbff;
+}
+
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+  min-width:0;
+}
+
+html,body{
+  margin:0;
+  padding:0;
+  min-height:100vh;
+  background:#020408;
+  color:var(--text);
+  font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+}
+
+body{
+  padding:16px 10px 55px;
+  background:
+    radial-gradient(circle at 50% -10%,rgba(0,234,255,.18),transparent 35%),
+    radial-gradient(circle at 0% 35%,rgba(0,255,154,.07),transparent 30%),
+    radial-gradient(circle at 100% 55%,rgba(0,191,255,.07),transparent 30%),
+    #020408;
+}
+
+.app{
+  width:100%;
+  max-width:560px;
+  margin:auto;
+}
+
+.header{
+  text-align:center;
+  padding:8px 0 18px;
+}
+
+.header h1{
+  margin:0;
+  font-size:23px;
+  font-weight:950;
+  letter-spacing:4px;
+  color:var(--cyan);
+  text-shadow:0 0 8px rgba(0,234,255,.9),0 0 22px rgba(0,234,255,.55);
+}
+
+.header span{
+  display:block;
+  margin-top:6px;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:3px;
+  color:#6f8d9a;
+}
+
+.tabs{
+  display:flex;
+  gap:6px;
+  padding:5px;
+  margin-bottom:14px;
+  background:rgba(7,13,20,.9);
+  border:1px solid #193140;
+  border-radius:15px;
+}
+
+.tab-btn{
+  flex:1;
+  min-height:46px;
+  border:1px solid transparent;
+  border-radius:11px;
+  background:transparent;
+  color:#718c99;
+  font-size:11px;
+  font-weight:900;
+  cursor:pointer;
+}
+
+.tab-btn.active{
+  color:var(--cyan);
+  background:rgba(0,234,255,.12);
+  border-color:rgba(0,234,255,.38);
+}
+
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+.panel{
+  position:relative;
+  margin-bottom:14px;
+  padding:15px;
+  background:linear-gradient(145deg,rgba(14,26,38,.96),rgba(6,12,18,.97));
+  border:1px solid #18303e;
+  border-radius:17px;
+  box-shadow:0 12px 38px rgba(0,0,0,.45);
+}
+
+.panel::before{
+  content:"";
+  position:absolute;
+  left:15px;
+  right:15px;
+  top:0;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,234,255,.55),transparent);
+}
+
+.panel-title{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:0 0 12px;
+  font-size:10px;
+  font-weight:950;
+  letter-spacing:2px;
+  color:#00cfe5;
+}
+
+.panel-title::before{
+  content:"";
+  width:4px;
+  height:15px;
+  border-radius:5px;
+  background:var(--cyan);
+  box-shadow:0 0 8px var(--cyan);
+}
+
+textarea{
+  display:block;
+  width:100%;
+  min-height:145px;
+  padding:13px;
+  resize:vertical;
+  background:#03080d;
+  color:var(--text);
+  border:1px solid #1b3544;
+  border-radius:12px;
+  font-family:Consolas,"Courier New",monospace;
+  font-size:13px;
+  line-height:1.5;
+}
+
+textarea:focus,
+input:focus,
+select:focus{
+  outline:none;
+  border-color:rgba(0,234,255,.65);
+  box-shadow:0 0 0 2px rgba(0,234,255,.1);
+}
+
+textarea::placeholder,
+input::placeholder{
+  color:#405966;
+}
+
+.btn-row{
+  display:flex;
+  gap:9px;
+  margin-top:10px;
+}
+
+.btn-primary{
+  width:100%;
+  min-height:50px;
+  padding:12px;
+  border-radius:12px;
+  color:#dfffff;
+  background:linear-gradient(135deg,rgba(0,234,255,.28),rgba(0,142,175,.12));
+  border:1px solid rgba(0,234,255,.55);
+  font-size:12px;
+  font-weight:950;
+  letter-spacing:1px;
+  box-shadow:0 0 18px rgba(0,234,255,.16);
+  cursor:pointer;
+}
+
+.btn-clear{
+  width:100%;
+  min-height:47px;
+  margin-top:3px;
+  padding:12px;
+  border-radius:12px;
+  background:linear-gradient(135deg,rgba(255,49,88,.18),rgba(255,49,88,.045));
+  border:1px solid rgba(255,49,88,.45);
+  color:#ff5575;
+  font-size:11px;
+  font-weight:950;
+  letter-spacing:2px;
+  cursor:pointer;
+}
+
+.field-grid,
+.tp-form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.field{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+
+.field.full{
+  grid-column:1/-1;
+}
+
+.field label{
+  padding-left:2px;
+  color:#6e8996;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:1.5px;
+}
+
+.field input,
+.field select{
+  width:100%;
+  min-height:44px;
+  padding:10px;
+  background:#03080d;
+  color:#edfaff;
+  border:1px solid #1a3341;
+  border-radius:10px;
+  font-size:13px;
+  font-weight:650;
+}
+
+.field select{
+  appearance:none;
+  -webkit-appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='7'><path d='M1 1l5 5 5-5' fill='none' stroke='%2300eaff' stroke-width='1.7'/></svg>");
+  background-repeat:no-repeat;
+  background-position:right 13px center;
+  padding-right:35px;
+}
+
+.note-field{
+  margin-top:11px;
+}
+
+.note-toggle-btn{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  padding:4px 10px 4px 7px;
+  border-radius:8px;
+  border:1px solid #1a3341;
+  background:#03080d;
+  color:#506b77;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:1px;
+  cursor:pointer;
+}
+
+.note-toggle-btn.open{
+  color:var(--yellow);
+  border-color:rgba(255,225,74,.35);
+  background:rgba(255,225,74,.06);
+}
+
+.note-toggle-btn .ntb-icon{
+  font-size:13px;
+  line-height:1;
+}
+
+.note-input-wrap{
+  display:none;
+  margin-top:7px;
+}
+
+.note-input-wrap.open{
+  display:block;
+}
+
+.note-input-wrap textarea{
+  min-height:68px;
+  border-color:rgba(255,225,74,.22);
+  color:#fff7bf;
+  font-family:inherit;
+  font-size:12px;
+  resize:none;
+}
+
+.card-note{
+  display:none;
+  margin-top:10px;
+  padding:8px 10px;
+  border-radius:9px;
+  background:rgba(255,225,74,.055);
+  border:1px solid rgba(255,225,74,.2);
+}
+
+.card-note.visible{
+  display:block;
+}
+
+.card-note-label{
+  color:#7a7448;
+  font-size:7.5px;
+  font-weight:900;
+  letter-spacing:1.2px;
+  margin-bottom:4px;
+}
+
+.card-note-text{
+  color:#e8d97a;
+  font-size:10.5px;
+  font-weight:600;
+  line-height:1.45;
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+
+.result-note{
+  display:none;
+  margin-top:9px;
+  padding:8px 10px;
+  border-radius:9px;
+  background:rgba(255,225,74,.05);
+  border:1px solid rgba(255,225,74,.18);
+}
+
+.result-note.visible{
+  display:block;
+}
+
+.result-note-label{
+  color:#6e6840;
+  font-size:7px;
+  font-weight:900;
+  letter-spacing:1px;
+  margin-bottom:4px;
+}
+
+.result-note-text{
+  color:#d4c76a;
+  font-size:10px;
+  font-weight:600;
+  line-height:1.45;
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+
+.dir-toggle{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.dir-btn{
+  min-height:46px;
+  border-radius:11px;
+  background:#03080d;
+  border:1px solid #1a3341;
+  color:#637f8b;
+  font-size:12px;
+  font-weight:950;
+  cursor:pointer;
+}
+
+.dir-btn.buy.active{
+  color:var(--green);
+  background:rgba(0,255,154,.12);
+  border-color:rgba(0,255,154,.7);
+}
+
+.dir-btn.sell.active{
+  color:var(--red);
+  background:rgba(255,49,88,.12);
+  border-color:rgba(255,49,88,.7);
+}
+
+.hint{
+  margin-top:8px;
+  color:#506b77;
+  font-size:10px;
+  line-height:1.5;
+}
+
+/* =========================
+   LIVE SESSION
+========================= */
+
+.session-panel{
+  position:relative;
+  overflow:hidden;
+  margin-bottom:14px;
+  padding:13px;
+  border-radius:15px;
+  background:linear-gradient(135deg,rgba(0,234,255,.08),rgba(5,12,18,.96));
+  border:1px solid #1b3a49;
+}
+
+.session-top{
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  gap:9px;
+}
+
+.session-box{
+  min-width:0;
+  padding:11px;
+  border-radius:11px;
+  background:#03080d;
+  border:1px solid #18313f;
+}
+
+.session-label{
+  color:#617d89;
+  font-size:8px;
+  font-weight:900;
+  letter-spacing:1.4px;
+  margin-bottom:5px;
+}
+
+.session-name{
+  color:var(--cyan);
+  font-size:15px;
+  font-weight:1000;
+  white-space:normal;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.session-risk{
+  font-size:13px;
+  font-weight:1000;
+}
+
+.session-risk.low{
+  color:var(--green);
+}
+
+.session-risk.medium{
+  color:var(--yellow);
+}
+
+.session-risk.high{
+  color:var(--red);
+}
+
+.session-risk.very-high{
+  color:#ff3158;
+  text-shadow:0 0 10px rgba(255,49,88,.65);
+}
+
+.session-bottom{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-top:8px;
+}
+
+.session-mini{
+  padding:9px 10px;
+  border-radius:10px;
+  background:rgba(3,8,13,.9);
+  border:1px solid #142b38;
+}
+
+.session-mini span{
+  display:block;
+  color:#55717d;
+  font-size:8px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.session-mini b{
+  display:block;
+  margin-top:4px;
+  color:#dffaff;
+  font-size:10px;
+  font-weight:900;
+}
+
+.session-warning{
+  margin-top:8px;
+  padding:8px 10px;
+  border-radius:9px;
+  background:rgba(255,225,74,.06);
+  border:1px solid rgba(255,225,74,.16);
+  color:#9a9460;
+  font-size:8.5px;
+  line-height:1.45;
+}
+
+/* =========================
+   SIGNAL CARD
+========================= */
+
+#cardWrap{
+  display:none;
+}
+
+.signal-card{
+  position:relative;
+  overflow:hidden;
+  padding:16px;
+  border-radius:19px;
+  background:linear-gradient(145deg,#101d29,#070e15 65%,#050a0f);
+  border:1px solid #294252;
+  box-shadow:0 18px 55px rgba(0,0,0,.62);
+}
+
+.signal-card.buy{
+  border-color:rgba(0,255,154,.42);
+}
+
+.signal-card.sell{
+  border-color:rgba(255,49,88,.42);
+}
+
+.card-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:13px;
+}
+
+.dir-badge{
+  min-width:83px;
+  padding:9px 11px;
+  text-align:center;
+  border-radius:11px;
+  font-size:18px;
+  font-weight:1000;
+  letter-spacing:1.5px;
+}
+
+.dir-badge.buy{
+  color:var(--green);
+  background:rgba(0,255,154,.11);
+  border:1px solid rgba(0,255,154,.55);
+  text-shadow:0 0 12px rgba(0,255,154,.8);
+}
+
+.dir-badge.sell{
+  color:var(--red);
+  background:rgba(255,49,88,.11);
+  border:1px solid rgba(255,49,88,.55);
+  text-shadow:0 0 12px rgba(255,49,88,.8);
+}
+
+.meta-box{
+  text-align:right;
+}
+
+.meta-symbol{
+  color:#f5fdff;
+  font-size:18px;
+  font-weight:950;
+}
+
+.meta-sub{
+  margin-top:4px;
+  color:#708b97;
+  font-size:8.5px;
+  font-weight:800;
+}
+
+.meta-sub b{
+  color:var(--cyan);
+}
+
+.card-session{
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  gap:7px;
+  margin-bottom:11px;
+}
+
+.card-session-box{
+  padding:8px 9px;
+  border-radius:9px;
+  background:rgba(0,234,255,.045);
+  border:1px solid rgba(0,234,255,.13);
+}
+
+.card-session-label{
+  color:#54727e;
+  font-size:7px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.card-session-value{
+  margin-top:3px;
+  color:var(--cyan);
+  font-size:10px;
+  font-weight:950;
+}
+
+.card-session-value.risk-low{
+  color:var(--green);
+}
+
+.card-session-value.risk-medium{
+  color:var(--yellow);
+}
+
+.card-session-value.risk-high{
+  color:var(--red);
+}
+
+.card-session-value.risk-very-high{
+  color:#ff3158;
+  text-shadow:0 0 8px rgba(255,49,88,.5);
+}
+
+.es-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-bottom:10px;
+}
+
+.es-box{
+  position:relative;
+  padding:11px 10px;
+  background:linear-gradient(145deg,#071019,#03080d);
+  border:1px solid #1b3442;
+  border-radius:12px;
+  overflow:hidden;
+}
+
+.es-box::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  width:3px;
+}
+
+.es-box.entry::before{
+  background:var(--cyan);
+}
+
+.es-box.sl::before{
+  background:var(--red);
+}
+
+.es-label{
+  margin-bottom:5px;
+  color:#78929e;
+  font-size:8px;
+  font-weight:950;
+  letter-spacing:1.5px;
+}
+
+.es-box.entry .es-label{
+  color:#00cde2;
+}
+
+.es-box.sl .es-label{
+  color:#ff647d;
+}
+
+.es-value{
+  color:#f2fbff;
+  font-size:14px;
+  font-weight:950;
+  line-height:1.25;
+}
+
+.es-pip{
+  margin-top:4px;
+  color:#718b97;
+  font-size:9px;
+}
+
+.es-pip.risk{
+  color:#ff5570;
+}
+
+.tp-table{
+  overflow:hidden;
+  margin-bottom:10px;
+  border:1px solid #1b3442;
+  border-radius:12px;
+}
+
+.tp-row{
+  display:grid;
+  grid-template-columns:.52fr 1.3fr .95fr .82fr;
+  gap:5px;
+  min-height:42px;
+  padding:8px 8px 8px 10px;
+  align-items:center;
+  background:#03080d;
+  border-bottom:1px solid #132630;
+}
+
+.tp-row:nth-child(even){
+  background:#060d13;
+}
+
+.tp-row:last-child{
+  border-bottom:none;
+}
+
+.tp-row.head{
+  min-height:30px;
+  background:rgba(0,234,255,.08);
+  color:#00cfe5;
+  font-size:7.5px;
+  font-weight:950;
+}
+
+.tp-row>div{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.tp-row .c1{
+  color:var(--green);
+  font-size:10px;
+  font-weight:950;
+}
+
+.tp-row .c2{
+  color:#effaff;
+  font-size:10px;
+  font-weight:800;
+}
+
+.tp-row .c3{
+  color:#7e98a4;
+  font-size:9px;
+}
+
+.tp-row .c4{
+  color:var(--yellow);
+  font-size:10px;
+  font-weight:950;
+  text-align:right;
+  white-space:nowrap!important;
+  overflow:visible!important;
+}
+
+.summary-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:6px;
+}
+
+.sum-box{
+  min-width:0;
+  padding:9px 4px;
+  text-align:center;
+  background:linear-gradient(150deg,#0a141d,#03080d);
+  border:1px solid #1a3341;
+  border-radius:10px;
+}
+
+.sum-label{
+  margin-bottom:4px;
+  color:#66828f;
+  font-size:7px;
+  font-weight:900;
+}
+
+.sum-value{
+  color:var(--cyan);
+  font-size:12px;
+  font-weight:1000;
+}
+
+.card-footer{
+  margin-top:12px;
+  text-align:center;
+  color:#48636e;
+  font-size:7px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+
+.elapsed-time{
+  margin-top:12px;
+  padding:10px;
+  text-align:center;
+  background:rgba(0,234,255,.06);
+  border:1px solid rgba(0,234,255,.2);
+  border-radius:10px;
+  color:var(--cyan);
+  font-size:12px;
+  font-weight:950;
+  letter-spacing:1px;
+}
+
+.elapsed-time span{
+  font-size:8px;
+  color:#718b97;
+  font-weight:900;
+  letter-spacing:1.5px;
+  display:block;
+  margin-bottom:4px;
+}
+
+/* =========================
+   RESULT
+========================= */
+
+.result-selector{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+}
+
+.res-btn{
+  min-height:40px;
+  padding:8px 2px;
+  background:#03080d;
+  border:1px solid #1a3341;
+  border-radius:9px;
+  color:#708b97;
+  font-size:9px;
+  font-weight:900;
+  cursor:pointer;
+}
+
+.res-btn.active{
+  color:var(--cyan);
+  background:rgba(0,234,255,.12);
+  border-color:rgba(0,234,255,.65);
+}
+
+.res-btn.active.hit-sl{
+  color:var(--red);
+  background:rgba(255,49,88,.12);
+  border-color:rgba(255,49,88,.65);
+}
+
+.res-btn.active.hit-tp{
+  color:var(--green);
+  background:rgba(0,255,154,.12);
+  border-color:rgba(0,255,154,.65);
+}
+
+.manual-result{
+  margin-top:11px;
+  padding:11px;
+  border-radius:11px;
+  background:linear-gradient(145deg,rgba(255,225,74,.055),rgba(3,8,13,.95));
+  border:1px solid rgba(255,225,74,.18);
+}
+
+.manual-result-label{
+  margin-bottom:6px;
+  color:#918b58;
+  font-size:8px;
+  font-weight:950;
+  letter-spacing:1.5px;
+}
+
+.manual-result-row{
+  display:flex;
+  gap:7px;
+}
+
+.manual-result-row input{
+  flex:1;
+  min-width:0;
+  height:44px;
+  padding:10px;
+  background:#02070b;
+  color:#fff7bf;
+  border:1px solid rgba(255,225,74,.28);
+  border-radius:9px;
+  font-size:14px;
+  font-weight:900;
+}
+
+.manual-result-row button{
+  width:75px;
+  border-radius:9px;
+  background:rgba(255,225,74,.09);
+  border:1px solid rgba(255,225,74,.3);
+  color:var(--yellow);
+  font-size:9px;
+  font-weight:950;
+  cursor:pointer;
+}
+
+.manual-result-info{
+  margin-top:6px;
+  color:#625f3e;
+  font-size:8px;
+  line-height:1.4;
+}
+
+#resultCardWrap{
+  display:none;
+  margin-top:12px;
+}
+
+.result-card{
+  padding:14px;
+  background:linear-gradient(145deg,#0b1620,#050b11);
+  border:1px solid #1b3442;
+  border-radius:13px;
+}
+
+.result-card.win{
+  border-color:rgba(0,255,154,.4);
+}
+
+.result-card.loss{
+  border-color:rgba(255,49,88,.4);
+}
+
+.result-card.open{
+  border-color:rgba(255,225,74,.35);
+}
+
+.result-title{
+  margin-bottom:11px;
+  padding-bottom:9px;
+  text-align:center;
+  border-bottom:1px dashed #1b3442;
+  font-size:14px;
+  font-weight:1000;
+  letter-spacing:2px;
+}
+
+.result-title.win{
+  color:var(--green);
+}
+
+.result-title.loss{
+  color:var(--red);
+}
+
+.result-title.open{
+  color:var(--yellow);
+}
+
+.result-session{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+  margin-bottom:10px;
+}
+
+.result-session div{
+  padding:7px;
+  text-align:center;
+  border-radius:8px;
+  background:#03080d;
+  border:1px solid #142b38;
+}
+
+.result-session span{
+  display:block;
+  color:#55717d;
+  font-size:7px;
+  font-weight:900;
+}
+
+.result-session b{
+  display:block;
+  margin-top:3px;
+  color:var(--cyan);
+  font-size:9px;
+}
+
+.result-rows{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.r-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:27px;
+  padding-bottom:7px;
+  border-bottom:1px solid rgba(27,52,66,.5);
+}
+
+.r-row:last-child{
+  border-bottom:none;
+  padding-bottom:0;
+}
+
+.r-label{
+  color:#718b97;
+  font-size:9px;
+  font-weight:900;
+}
+
+.r-val{
+  color:#effaff;
+  font-size:12px;
+  font-weight:900;
+  text-align:right;
+}
+
+.r-val.pos{
+  color:var(--green);
+}
+
+.r-val.neg{
+  color:var(--red);
+}
+
+.r-val.cyan{
+  color:var(--cyan);
+}
+
+.rr-value{
+  display:flex!important;
+  justify-content:flex-end;
+  align-items:center;
+  gap:4px;
+  white-space:nowrap;
+}
+
+.rr-number{
+  display:inline-block;
+  min-width:38px;
+  text-align:right;
+  font-size:13px;
+  font-weight:1000;
+}
+
+.rr-unit{
+  font-size:8px;
+  color:#55717d;
+  font-weight:900;
+}
+
+.export-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:38px;
+  padding:8px 12px;
+  margin-top:8px;
+  border-radius:8px;
+  background:rgba(0,234,255,.08);
+  border:1px solid rgba(0,234,255,.25);
+  color:var(--cyan);
+  font-size:9px;
+  font-weight:900;
+  cursor:pointer;
+  width:100%;
+  transition:all .2s;
+}
+
+.export-btn:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+@media(max-width:390px){
+  body{
+    padding-left:8px;
+    padding-right:8px;
+  }
+
+  .panel{
+    padding:13px;
+  }
+
+  .signal-card{
+    padding:13px;
+  }
+
+  .dir-badge{
+    min-width:70px;
+    font-size:15px;
+  }
+
+  .meta-symbol{
+    font-size:15px;
+  }
+
+  .es-value{
+    font-size:13px;
+  }
+
+  .tp-row{
+    grid-template-columns:.48fr 1.2fr .9fr .88fr;
+    gap:4px;
+    padding-left:7px;
+    padding-right:6px;
+  }
+
+  .tp-row .c1{font-size:9.5px}
+  .tp-row .c2{font-size:9px}
+  .tp-row .c3{font-size:8px}
+  .tp-row .c4{font-size:9.5px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="header">
+  <h1>SIGNAL CARD</h1>
+  <span>TRADE VISUALIZER</span>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" id="tabBtnPaste" onclick="switchTab('paste')">
+    YAPIŞTIR & OLUŞTUR
+  </button>
+
+  <button class="tab-btn" id="tabBtnForm" onclick="switchTab('form')">
+    FORM
+  </button>
+</div>
+
+<!-- =========================
+     LIVE SESSION PANEL
+========================= -->
+
+<div class="session-panel">
+
+  <div class="session-top">
+
+    <div class="session-box">
+      <div class="session-label">AKTİF SEANS</div>
+      <div class="session-name" id="liveSession">-</div>
+    </div>
+
+    <div class="session-box">
+      <div class="session-label">SEANS RİSKİ</div>
+      <div class="session-risk" id="liveRisk">-</div>
+    </div>
+
+  </div>
+
+  <div class="session-bottom">
+
+    <div class="session-mini">
+      <span>SIRADAKİ SEANS</span>
+      <b id="nextSession">-</b>
+    </div>
+
+    <div class="session-mini">
+      <span>AÇILIŞA KALAN</span>
+      <b id="nextCountdown">-</b>
+    </div>
+
+  </div>
+
+  <div class="session-warning" id="sessionWarning">
+    Seans bilgisi yükleniyor...
+  </div>
+
+</div>
+
+<!-- =========================
+     PASTE TAB
+========================= -->
+
+<div class="tab-content active" id="tab-paste">
+
+  <div class="panel">
+
+    <div class="panel-title">SİNYAL METNİ</div>
+
+    <textarea id="rawSignal"
+      placeholder="Sinyal metnini yapıştır...
+
+Örn:
+XAUUSD
+BUY
+Entry: 2500-2510
+SL: 2490
+TP1: 2520
+TP2: 2530"></textarea>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="analyzeSignal()">
+        ⚡ ANALİZ ET & KART OLUŞTUR
+      </button>
+    </div>
+
+  </div>
+
+  <div class="panel">
+
+    <div class="panel-title">MANUEL KONTROL</div>
+
+    <div class="field-grid">
+
+      <div class="field">
+        <label>SYMBOL</label>
+        <input type="text" id="m_symbol" placeholder="XAUUSD">
+      </div>
+
+      <div class="field">
+        <label>RISK</label>
+        <select id="m_risk">
+          <option value="">-</option>
+          <option value="LOW">LOW</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="HIGH">HIGH</option>
+          <option value="VERY HIGH">VERY HIGH</option>
+        </select>
+      </div>
+
+      <div class="field full">
+        <label>DIRECTION</label>
+
+        <div class="dir-toggle">
+
+          <button type="button"
+            class="dir-btn buy"
+            id="m_dir_buy"
+            onclick="setManualDir('BUY')">
+            BUY
+          </button>
+
+          <button type="button"
+            class="dir-btn sell"
+            id="m_dir_sell"
+            onclick="setManualDir('SELL')">
+            SELL
+          </button>
+
+        </div>
+      </div>
+
+      <div class="field full">
+        <label>TIMEFRAME</label>
+
+        <select id="m_tf">
+          <option value="">-</option>
+          <option value="M1">M1</option>
+          <option value="M5">M5</option>
+          <option value="M15">M15</option>
+          <option value="M30">M30</option>
+          <option value="H1">H1</option>
+          <option value="H4">H4</option>
+          <option value="D1">D1</option>
+        </select>
+
+      </div>
+
+    </div>
+
+    <div class="note-field">
+
+      <button
+        class="note-toggle-btn"
+        id="noteToggleBtn"
+        onclick="toggleNote()">
+
+        <span class="ntb-icon">📝</span>
+        <span id="noteToggleLabel">NOT EKLE</span>
+
+      </button>
+
+      <div class="note-input-wrap" id="noteInputWrap">
+
+        <textarea
+          id="noteInput"
+          placeholder="Not ekle..."
+          rows="3"
+          oninput="onNoteInput()"></textarea>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <button class="btn-clear" onclick="clearAll()">
+    🗑 TEMİZLE
+  </button>
+
+</div>
+
+<!-- =========================
+     FORM TAB
+========================= -->
+
+<div class="tab-content" id="tab-form">
+
+  <div class="panel">
+
+    <div class="panel-title">SİNYAL BİLGİLERİ</div>
+
+    <div class="field-grid">
+
+      <div class="field full">
+        <label>SYMBOL</label>
+        <input type="text" id="f_symbol" placeholder="XAUUSD">
+      </div>
+
+      <div class="field full">
+        <label>DIRECTION</label>
+
+        <div class="dir-toggle">
+
+          <button
+            type="button"
+            class="dir-btn buy"
+            id="f_dir_buy"
+            onclick="setFormDir('BUY')">
+            BUY
+          </button>
+
+          <button
+            type="button"
+            class="dir-btn sell"
+            id="f_dir_sell"
+            onclick="setFormDir('SELL')">
+            SELL
+          </button>
+
+        </div>
+      </div>
+
+      <div class="field">
+        <label>ENTRY</label>
+        <input type="text" id="f_entry" placeholder="2500-2510">
+      </div>
+
+      <div class="field">
+        <label>SL</label>
+        <input type="text" id="f_sl" placeholder="2490">
+      </div>
+
+      <div class="field">
+        <label>RISK</label>
+
+        <select id="f_risk">
+          <option value="">-</option>
+          <option value="LOW">LOW</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="HIGH">HIGH</option>
+          <option value="VERY HIGH">VERY HIGH</option>
+        </select>
+
+      </div>
+
+      <div class="field">
+        <label>TIMEFRAME</label>
+
+        <select id="f_tf">
+          <option value="">-</option>
+          <option value="M1">M1</option>
+          <option value="M5">M5</option>
+          <option value="M15">M15</option>
+          <option value="M30">M30</option>
+          <option value="H1">H1</option>
+          <option value="H4">H4</option>
+          <option value="D1">D1</option>
+        </select>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="panel">
+
+    <div class="panel-title">TAKE PROFIT 1-8</div>
+
+    <div class="tp-form-grid">
+
+      <div class="field"><label>TP1</label><input id="f_tp1"></div>
+      <div class="field"><label>TP2</label><input id="f_tp2"></div>
+      <div class="field"><label>TP3</label><input id="f_tp3"></div>
+      <div class="field"><label>TP4</label><input id="f_tp4"></div>
+      <div class="field"><label>TP5</label><input id="f_tp5"></div>
+      <div class="field"><label>TP6</label><input id="f_tp6"></div>
+      <div class="field"><label>TP7</label><input id="f_tp7"></div>
+      <div class="field"><label>TP8</label><input id="f_tp8"></div>
+
+    </div>
+
+    <div class="note-field" style="margin-top:14px;">
+
+      <button
+        class="note-toggle-btn"
+        id="formNoteToggleBtn"
+        onclick="toggleFormNote()">
+
+        <span class="ntb-icon">📝</span>
+        <span id="formNoteToggleLabel">NOT EKLE</span>
+
+      </button>
+
+      <div
+        class="note-input-wrap"
+        id="formNoteInputWrap">
+
+        <textarea
+          id="formNoteInput"
+          placeholder="Not ekle..."
+          rows="3"
+          oninput="onFormNoteInput()"></textarea>
+
+      </div>
+
+    </div>
+
+    <div class="btn-row">
+
+      <button
+        class="btn-primary"
+        onclick="generateFromForm()">
+
+        ⚡ KART OLUŞTUR
+
+      </button>
+
+    </div>
+
+  </div>
+
+  <button class="btn-clear" onclick="clearAll()">
+    🗑 TEMİZLE
+  </button>
+
+</div>
+
+<!-- =========================
+     CARD
+========================= -->
+
+<div id="cardWrap">
+
+  <div class="panel">
+
+    <div class="panel-title">SİNYAL KARTI</div>
+
+    <div class="signal-card" id="signalCard">
+
+      <div class="card-top">
+
+        <div class="dir-badge" id="card_dir">
+          BUY
+        </div>
+
+        <div class="meta-box">
+
+          <div class="meta-symbol" id="card_symbol">
+            SYMBOL
+          </div>
+
+          <div class="meta-sub" id="card_meta">
+            TF: <b>-</b> · RISK: <b>-</b>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="card-session">
+
+        <div class="card-session-box">
+
+          <div class="card-session-label">
+            AKTİF SEANS
+          </div>
+
+          <div class="card-session-value" id="card_session">
+            -
+          </div>
+
+        </div>
+
+        <div class="card-session-box">
+
+          <div class="card-session-label">
+            SEANS RİSKİ
+          </div>
+
+          <div class="card-session-value" id="card_session_risk">
+            -
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="es-grid">
+
+        <div class="es-box entry">
+
+          <div class="es-label">
+            ENTRY
+          </div>
+
+          <div class="es-value" id="card_entry">
+            -
+          </div>
+
+        </div>
+
+        <div class="es-box sl">
+
+          <div class="es-label">
+            STOP LOSS
+          </div>
+
+          <div class="es-value" id="card_sl">
+            -
+          </div>
+
+          <div class="es-pip risk" id="card_sl_pip">
+            -
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="tp-table" id="tpTable">
+
+        <div class="tp-row head">
+          <div>TP</div>
+          <div>PRICE</div>
+          <div>PIPS</div>
+          <div style="text-align:right">RR</div>
+        </div>
+
+      </div>
+
+      <div class="summary-grid">
+
+        <div class="sum-box">
+          <div class="sum-label">TP COUNT</div>
+          <div class="sum-value" id="sum_tpcount">0</div>
+        </div>
+
+        <div class="sum-box">
+          <div class="sum-label">MAX R:R</div>
+          <div class="sum-value" id="sum_maxrr">-</div>
+        </div>
+
+        <div class="sum-box">
+          <div class="sum-label">SL PIPS</div>
+          <div class="sum-value" id="sum_slpips">-</div>
+        </div>
+
+      </div>
+
+      <div class="card-note" id="card_note_box">
+
+        <div class="card-note-label">
+          📝 NOT
+        </div>
+
+        <div class="card-note-text" id="card_note_text"></div>
+
+      </div>
+
+      <div class="elapsed-time">
+
+        <span>GEÇEN SÜRE</span>
+
+        <div id="card_elapsed_time">
+          -
+        </div>
+
+      </div>
+
+      <div class="card-footer">
+        TRADE SIGNAL · LIVE SESSION
+      </div>
+
+    </div>
+
+    <button
+      class="export-btn"
+      id="exportSignalBtn"
+      onclick="exportCardAsImage('signalCard')">
+
+      📷 GÖRSEL İNDİR
+
+    </button>
+
+  </div>
+
+  <!-- RESULT -->
+
+  <div class="panel">
+
+    <div class="panel-title">
+      SİNYALİN SONUCU
+    </div>
+
+    <div class="result-selector" id="resultSelector"></div>
+
+    <div class="manual-result">
+
+      <div class="manual-result-label">
+        MANUEL SONUÇ FİYATI
+      </div>
+
+      <div class="manual-result-row">
+
+        <input
+          type="text"
+          id="manualResultPrice"
+          inputmode="decimal"
+          placeholder="Fiyat gir...">
+
+        <button onclick="applyManualResult()">
+          HESAPLA
+        </button>
+
+      </div>
+
+      <div class="manual-result-info">
+        Fiyat yazdığında sonuç kartı otomatik güncellenir.
+      </div>
+
+    </div>
+
+    <div class="note-field">
+
+      <button
+        class="note-toggle-btn"
+        id="resultNoteToggleBtn"
+        onclick="toggleResultNote()">
+
+        <span class="ntb-icon">📝</span>
+        <span id="resultNoteToggleLabel">
+          SONUCA NOT EKLE
+        </span>
+
+      </button>
+
+      <div
+        class="note-input-wrap"
+        id="resultNoteInputWrap">
+
+        <textarea
+          id="resultNoteInput"
+          placeholder="Sonuç notu..."
+          rows="3"
+          oninput="onResultNoteInput()"></textarea>
+
+      </div>
+
+    </div>
+
+    <div id="resultCardWrap">
+
+      <div class="result-card" id="resultCard">
+
+        <div class="result-title" id="rc_title">
+          OPEN
+        </div>
+
+        <div class="result-session">
+
+          <div>
+            <span>AKTİF SEANS</span>
+            <b id="rc_session">-</b>
+          </div>
+
+          <div>
+            <span>SEANS RİSKİ</span>
+            <b id="rc_session_risk">-</b>
+          </div>
+
+        </div>
+
+        <div class="result-rows">
+
+          <div class="r-row">
+            <span class="r-label">ENTRY</span>
+            <span class="r-val" id="rc_entry">-</span>
+          </div>
+
+          <div class="r-row">
+            <span class="r-label">RESULT PRICE</span>
+            <span class="r-val" id="rc_price">-</span>
+          </div>
+
+          <div class="r-row">
+            <span class="r-label">PRICE MOVE</span>
+            <span class="r-val" id="rc_move">-</span>
+          </div>
+
+          <div class="r-row">
+            <span class="r-label">TOTAL PIPS</span>
+            <span class="r-val" id="rc_pips">-</span>
+          </div>
+
+          <div class="r-row">
+            <span class="r-label">REALIZED R:R</span>
+            <span class="r-val rr-value" id="rc_rr">-</span>
+          </div>
+
+          <div class="r-row">
+            <span class="r-label">GEÇEN SÜRE</span>
+            <span class="r-val" id="rc_elapsed_time">-</span>
+          </div>
+
+          <div class="r-row">
+            <span class="r-label">RESULT</span>
+            <span class="r-val" id="rc_result">-</span>
+          </div>
+
+        </div>
+
+        <div class="result-note" id="rc_note_box">
+
+          <div class="result-note-label">
+            📝 SONUÇ NOTU
+          </div>
+
+          <div class="result-note-text" id="rc_note_text"></div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <button
+      class="export-btn"
+      id="exportResultBtn"
+      onclick="exportCardAsImage('resultCard')">
+
+      📷 GÖRSEL İNDİR
+
+    </button>
+
+    <div class="hint">
+      Butonlardan sonuç seçebilir veya manuel fiyat yazabilirsin.
+    </div>
+
+  </div>
+
+</div>
+
+</div>
+
+<script>
+
+/* =====================================================
+   STATE
+===================================================== */
+
+let state = {
+  symbol:'',
+  dir:'BUY',
+  risk:'',
+  tf:'',
+  entry:null,
+  sl:null,
+  tps:[],
+  note:'',
+  resultNote:'',
+  createdAt:null
+};
+
+let manualDir = null;
+let formDir = 'BUY';
+let selectedResult = null;
+let manualPrice = null;
+
+let noteOpen = false;
+let formNoteOpen = false;
+let resultNoteOpen = false;
+
+const PIP_MULT = 10;
+
+
+/* =====================================================
+   SEANS SİSTEMİ
+   UTC+3
+
+   ASYA     03:00 AM - 12:00 PM
+   LONDRA   10:00 AM - 07:00 PM
+   NEW YORK 03:00 PM - 12:00 AM
+===================================================== */
+
+const SESSIONS = [
+
+  {
+    name:'ASYA (TOKYO)',
+    start:3,
+    end:12,
+    risk:'MEDIUM'
+  },
+
+  {
+    name:'LONDRA',
+    start:10,
+    end:19,
+    risk:'HIGH'
+  },
+
+  {
+    name:'NEW YORK',
+    start:15,
+    end:24,
+    risk:'HIGH'
+  }
+
+];
+
+
+/* =====================================================
+   ELEMENT
+===================================================== */
+
+function el(id){
+  return document.getElementById(id);
+}
+
+
+/* =====================================================
+   UTC+3 DAKİKA
+===================================================== */
+
+function getUTC3Minutes(){
+
+  const now = new Date();
+
+  return (
+    ((now.getUTCHours() + 3) % 24) * 60
+    +
+    now.getUTCMinutes()
+  );
+
+}
+
+
+/* =====================================================
+   AKTİF SEANSLAR
+===================================================== */
+
+function getSessionNow(){
+
+  const nowMin = getUTC3Minutes();
+
+  return SESSIONS.filter(session => {
+
+    const start = session.start * 60;
+    const end = session.end * 60;
+
+    return nowMin >= start && nowMin < end;
+
+  });
+
+}
+
+
+/* =====================================================
+   SONRAKİ SEANS
+===================================================== */
+
+function getNextSession(){
+
+  const nowMin = getUTC3Minutes();
+
+  let best = null;
+
+  for(const session of SESSIONS){
+
+    let startMin = session.start * 60;
+
+    let diff = startMin - nowMin;
+
+    if(diff <= 0){
+      diff += 24 * 60;
+    }
+
+    if(!best || diff < best.diff){
+
+      best = {
+        ...session,
+        diff:diff
+      };
+
+    }
+
+  }
+
+  return best;
+
+}
+
+
+/* =====================================================
+   12 SAATLİK FORMAT
+===================================================== */
+
+function format12Hour(hour){
+
+  const h = hour % 24;
+
+  const suffix = h >= 12 ? 'PM' : 'AM';
+
+  const display = h % 12 || 12;
+
+  return `${String(display).padStart(2,'0')}:00 ${suffix}`;
+
+}
+
+
+/* =====================================================
+   SEANS SAATİ
+===================================================== */
+
+function getSessionTimeText(session){
+
+  let endText;
+
+  if(session.end === 24){
+
+    endText = '12:00 AM';
+
+  }else{
+
+    endText = format12Hour(session.end);
+
+  }
+
+  return `${format12Hour(session.start)} – ${endText}`;
+
+}
+
+
+/* =====================================================
+   COUNTDOWN
+===================================================== */
+
+function formatCountdown(totalSeconds){
+
+  totalSeconds = Math.max(
+    0,
+    Math.floor(totalSeconds)
+  );
+
+  const hours = Math.floor(
+    totalSeconds / 3600
+  );
+
+  const minutes = Math.floor(
+    (totalSeconds % 3600) / 60
+  );
+
+  const seconds = totalSeconds % 60;
+
+  return `${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+
+}
+
+
+/* =====================================================
+   RISK CLASS
+===================================================== */
+
+function riskClass(risk){
+
+  if(risk === 'VERY HIGH'){
+    return 'very-high';
+  }
+
+  if(risk === 'HIGH'){
+    return 'high';
+  }
+
+  if(risk === 'MEDIUM'){
+    return 'medium';
+  }
+
+  return 'low';
+
+}
+
+
+/* =====================================================
+   CANLI SEANS
+===================================================== */
+
+function updateLiveSession(){
+
+  const activeSessions = getSessionNow();
+
+  const next = getNextSession();
+
+  let sessionName = 'KAPALI';
+  let sessionRisk = 'LOW';
+
+  /* TEK SEANS */
+
+  if(activeSessions.length === 1){
+
+    sessionName =
+      activeSessions[0].name;
+
+    sessionRisk =
+      activeSessions[0].risk;
+
+  }
+
+  /* ÇAKIŞMA */
+
+  if(activeSessions.length >= 2){
+
+    sessionName =
+      activeSessions
+      .map(s => s.name)
+      .join(' + ');
+
+    sessionRisk = 'VERY HIGH';
+
+  }
+
+
+  /* CANLI PANEL */
+
+  el('liveSession').textContent =
+    sessionName;
+
+  el('liveRisk').textContent =
+    sessionRisk;
+
+  el('liveRisk').className =
+    'session-risk ' +
+    riskClass(sessionRisk);
+
+
+  /* UYARI */
+
+  if(activeSessions.length){
+
+    const times =
+      activeSessions
+      .map(s =>
+        `${s.name}: ${getSessionTimeText(s)}`
+      )
+      .join(' · ');
+
+    el('sessionWarning').textContent =
+      `${sessionName} aktif · Risk: ${sessionRisk} · ${times}`;
+
+  }else{
+
+    el('sessionWarning').textContent =
+      'Ana işlem seansı aktif değil.';
+
+  }
+
+
+  /* SONRAKİ SEANS */
+
+  if(next){
+
+    el('nextSession').textContent =
+      next.name;
+
+    el('nextCountdown').textContent =
+      formatCountdown(
+        next.diff * 60
+        -
+        new Date().getUTCSeconds()
+      );
+
+  }
+
+
+  /* SİNYAL KARTI */
+
+  if(state.entry && state.sl){
+
+    el('card_session').textContent =
+      sessionName;
+
+    el('card_session_risk').textContent =
+      sessionRisk;
+
+    el('card_session_risk').className =
+      'card-session-value risk-' +
+      riskClass(sessionRisk);
+
+
+    /* SONUÇ KARTI */
+
+    el('rc_session').textContent =
+      sessionName;
+
+    el('rc_session_risk').textContent =
+      sessionRisk;
+
+  }
+
+
+  updateElapsedTime();
+
+}
+
+
+/* =====================================================
+   NOTLAR
+===================================================== */
+
+function toggleNote(){
+
+  noteOpen = !noteOpen;
+
+  el('noteInputWrap')
+    .classList
+    .toggle('open',noteOpen);
+
+  el('noteToggleBtn')
+    .classList
+    .toggle('open',noteOpen);
+
+  el('noteToggleLabel').textContent =
+    noteOpen
+      ? 'NOTU GİZLE'
+      : 'NOT EKLE';
+
+}
+
+function toggleFormNote(){
+
+  formNoteOpen = !formNoteOpen;
+
+  el('formNoteInputWrap')
+    .classList
+    .toggle('open',formNoteOpen);
+
+  el('formNoteToggleBtn')
+    .classList
+    .toggle('open',formNoteOpen);
+
+  el('formNoteToggleLabel').textContent =
+    formNoteOpen
+      ? 'NOTU GİZLE'
+      : 'NOT EKLE';
+
+}
+
+function toggleResultNote(){
+
+  resultNoteOpen = !resultNoteOpen;
+
+  el('resultNoteInputWrap')
+    .classList
+    .toggle('open',resultNoteOpen);
+
+  el('resultNoteToggleBtn')
+    .classList
+    .toggle('open',resultNoteOpen);
+
+  el('resultNoteToggleLabel').textContent =
+    resultNoteOpen
+      ? 'NOTU GİZLE'
+      : 'SONUCA NOT EKLE';
+
+}
+
+function onNoteInput(){
+
+  state.note =
+    el('noteInput').value;
+
+  updateCardNote();
+
+}
+
+function onFormNoteInput(){
+
+  state.note =
+    el('formNoteInput').value;
+
+  updateCardNote();
+
+}
+
+function onResultNoteInput(){
+
+  state.resultNote =
+    el('resultNoteInput').value;
+
+  updateResultNote();
+
+}
+
+function updateCardNote(){
+
+  const box = el('card_note_box');
+  const txt = el('card_note_text');
+
+  if(!box || !txt) return;
+
+  const note =
+    String(state.note || '').trim();
+
+  if(note){
+
+    txt.textContent = note;
+
+    box.classList.add('visible');
+
+  }else{
+
+    txt.textContent = '';
+
+    box.classList.remove('visible');
+
+  }
+
+}
+
+function updateResultNote(){
+
+  const box = el('rc_note_box');
+  const txt = el('rc_note_text');
+
+  if(!box || !txt) return;
+
+  const note =
+    String(state.resultNote || '').trim();
+
+  if(note){
+
+    txt.textContent = note;
+
+    box.classList.add('visible');
+
+  }else{
+
+    txt.textContent = '';
+
+    box.classList.remove('visible');
+
+  }
+
+}
+
+
+/* =====================================================
+   TABS
+===================================================== */
+
+function switchTab(name){
+
+  el('tab-paste')
+    .classList
+    .toggle('active',name === 'paste');
+
+  el('tab-form')
+    .classList
+    .toggle('active',name === 'form');
+
+  el('tabBtnPaste')
+    .classList
+    .toggle('active',name === 'paste');
+
+  el('tabBtnForm')
+    .classList
+    .toggle('active',name === 'form');
+
+}
+
+
+/* =====================================================
+   RANGE
+===================================================== */
+
+function parseRange(str){
+
+  if(!str) return null;
+
+  str =
+    String(str)
+    .trim()
+    .replace(/,/g,'.');
+
+  const numbers =
+    str.match(/\d+(?:\.\d+)?/g);
+
+  if(!numbers || numbers.length === 0){
+    return null;
+  }
+
+  if(numbers.length === 1){
+
+    const v =
+      parseFloat(numbers[0]);
+
+    return {
+      lo:v,
+      hi:v,
+      avg:v
+    };
+
+  }
+
+  let lo =
+    parseFloat(numbers[0]);
+
+  let hi =
+    parseFloat(numbers[1]);
+
+  if(lo > hi){
+
+    const tmp = lo;
+
+    lo = hi;
+    hi = tmp;
+
+  }
+
+  return {
+    lo,
+    hi,
+    avg:(lo + hi) / 2
+  };
+
+}
+
+
+/* =====================================================
+   NUMBER FORMAT
+===================================================== */
+
+function fmtNum(n){
+
+  if(n === null || isNaN(n)){
+    return '-';
+  }
+
+  return parseFloat(
+    n.toFixed(5)
+  ).toString();
+
+}
+
+
+function fmtRange(r){
+
+  if(!r) return '-';
+
+  if(
+    Math.abs(r.lo - r.hi)
+    < 0.0001
+  ){
+
+    return fmtNum(r.lo);
+
+  }
+
+  return (
+    fmtNum(r.lo)
+    +
+    ' - '
+    +
+    fmtNum(r.hi)
+  );
+
+}
+
+
+/* =====================================================
+   RR
+===================================================== */
+
+function fmtRR(min,max){
+
+  if(
+    min === null ||
+    max === null ||
+    isNaN(min) ||
+    isNaN(max)
+  ){
+
+    return '-';
+
+  }
+
+  if(
+    Math.abs(min - max) < 0.01
+  ){
+
+    return min.toFixed(2) + 'R';
+
+  }
+
+  return (
+    min.toFixed(2)
+    +
+    ' - '
+    +
+    max.toFixed(2)
+    +
+    'R'
+  );
+
+}
+
+
+/* =====================================================
+   SYMBOL
+===================================================== */
+
+function detectSymbol(text){
+
+  const syms =
+    /XAUUSD|XAGUSD|BTCUSD|ETHUSD|EURUSD|GBPUSD|[A-Z]{6}USD/gi;
+
+  const m =
+    text.match(syms);
+
+  return m
+    ? m[0].toUpperCase()
+    : 'XAUUSD';
+
+}
+
+
+/* =====================================================
+   DIRECTION
+===================================================== */
+
+function detectDirection(text){
+
+  const t =
+    text.toUpperCase();
+
+  const buyIdx =
+    t.indexOf('BUY');
+
+  const sellIdx =
+    t.indexOf('SELL');
+
+  if(
+    buyIdx > -1 &&
+    sellIdx > -1
+  ){
+
+    return buyIdx < sellIdx
+      ? 'BUY'
+      : 'SELL';
+
+  }
+
+  if(buyIdx > -1){
+    return 'BUY';
+  }
+
+  if(sellIdx > -1){
+    return 'SELL';
+  }
+
+  return 'BUY';
+
+}
+
+
+/* =====================================================
+   RISK
+===================================================== */
+
+function detectRisk(text){
+
+  const t =
+    text.toUpperCase();
+
+  if(
+    t.includes('VERY HIGH') ||
+    t.includes('VERYHIGH')
+  ){
+
+    return 'VERY HIGH';
+
+  }
+
+  if(t.includes('HIGH')){
+    return 'HIGH';
+  }
+
+  if(t.includes('MEDIUM')){
+    return 'MEDIUM';
+  }
+
+  if(t.includes('LOW')){
+    return 'LOW';
+  }
+
+  return '';
+
+}
+
+
+/* =====================================================
+   TIMEFRAME
+===================================================== */
+
+function detectTF(text){
+
+  const tfs = [
+    'D1',
+    'H4',
+    'H1',
+    'M30',
+    'M15',
+    'M5',
+    'M1'
+  ];
+
+  for(const tf of tfs){
+
+    if(
+      text
+      .toUpperCase()
+      .includes(tf)
+    ){
+
+      return tf;
+
+    }
+
+  }
+
+  return '';
+
+}
+
+
+/* =====================================================
+   PRICE EXTRACTION
+===================================================== */
+
+function extractPrices(text){
+
+  const lines =
+    text.split('\n');
+
+  const prices = {
+    entry:null,
+    sl:null,
+    tps:[]
+  };
+
+
+  for(const line of lines){
+
+    let content = line;
+
+    const colonIdx =
+      line.indexOf(':');
+
+    if(colonIdx !== -1){
+
+      content =
+        line.slice(colonIdx + 1);
+
+    }
+
+    const eqIdx =
+      content.indexOf('=');
+
+    if(eqIdx !== -1){
+
+      content =
+        content.slice(eqIdx + 1);
+
+    }
+
+    const price =
+      parseRange(content);
+
+    if(!price) continue;
+
+    const lo =
+      line.toLowerCase();
+
+
+    if(
+      /entry|giri/.test(lo)
+    ){
+
+      prices.entry = price;
+
+    }
+
+    else if(
+      /sl|stop/.test(lo)
+    ){
+
+      prices.sl = price;
+
+    }
+
+    else if(
+      /tp\s*\d+|target\s*\d+|hedef\s*\d+|take\s*profit\s*\d+/i.test(lo)
+    ){
+
+      prices.tps.push(price);
+
+    }
+
+    else if(
+      /tp|target|hedef/i.test(lo)
+    ){
+
+      prices.tps.push(price);
+
+    }
+
+  }
+
+
+  return prices;
+
+}
+
+
+/* =====================================================
+   ANALYZE
+===================================================== */
+
+function analyzeSignal(){
+
+  const text =
+    el('rawSignal').value;
+
+  if(!text.trim()){
+
+    alert(
+      'Lütfen sinyal metni yapıştırın.'
+    );
+
+    return;
+
+  }
+
+  const prices =
+    extractPrices(text);
+
+
+  state = {
+
+    symbol:
+      el('m_symbol').value.trim()
+      ||
+      detectSymbol(text),
+
+    dir:
+      manualDir
+      ||
+      detectDirection(text),
+
+    risk:
+      el('m_risk').value
+      ||
+      detectRisk(text),
+
+    tf:
+      el('m_tf').value
+      ||
+      detectTF(text),
+
+    entry:prices.entry,
+
+    sl:prices.sl,
+
+    tps:
+      prices.tps.filter(Boolean),
+
+    note:
+      el('noteInput').value,
+
+    resultNote:'',
+
+    createdAt:Date.now()
+
+  };
+
+
+  el('m_symbol').value =
+    state.symbol;
+
+  el('m_risk').value =
+    state.risk;
+
+  el('m_tf').value =
+    state.tf;
+
+
+  setManualDir(state.dir);
+
+
+  if(
+    !state.entry ||
+    !state.sl
+  ){
+
+    alert(
+      '⚠️ Entry ve SL fiyatları bulunamadı.\n\n' +
+      'Format örneği:\n' +
+      'Entry: 2500-2510\n' +
+      'SL: 2490\n' +
+      'TP1: 2520'
+    );
+
+    return;
+
+  }
+
+
+  buildCard();
+
+}
+
+
+/* =====================================================
+   FORM
+===================================================== */
+
+function generateFromForm(){
+
+  const tps = [];
+
+
+  for(let i=1;i<=8;i++){
+
+    const v =
+      el('f_tp' + i)
+      .value
+      .trim();
+
+    if(v){
+
+      const r =
+        parseRange(v);
+
+      if(r){
+        tps.push(r);
+      }
+
+    }
+
+  }
+
+
+  state = {
+
+    symbol:
+      el('f_symbol').value
+      .toUpperCase()
+      ||
+      'XAUUSD',
+
+    dir:
+      formDir,
+
+    risk:
+      el('f_risk').value,
+
+    tf:
+      el('f_tf').value,
+
+    entry:
+      parseRange(
+        el('f_entry').value
+      ),
+
+    sl:
+      parseRange(
+        el('f_sl').value
+      ),
+
+    tps:tps,
+
+    note:
+      el('formNoteInput').value,
+
+    resultNote:'',
+
+    createdAt:Date.now()
+
+  };
+
+
+  if(
+    !state.entry ||
+    !state.sl
+  ){
+
+    alert(
+      '⚠️ Entry ve SL boş bırakılamaz!'
+    );
+
+    return;
+
+  }
+
+
+  buildCard();
+
+}
+
+
+/* =====================================================
+   DIRECTION
+===================================================== */
+
+function setManualDir(d){
+
+  manualDir = d;
+
+  el('m_dir_buy')
+    .classList
+    .toggle('active',d === 'BUY');
+
+  el('m_dir_sell')
+    .classList
+    .toggle('active',d === 'SELL');
+
+  if(
+    state.entry &&
+    state.sl
+  ){
+
+    state.dir = d;
+
+  }
+
+}
+
+
+function setFormDir(d){
+
+  formDir = d;
+
+  el('f_dir_buy')
+    .classList
+    .toggle('active',d === 'BUY');
+
+  el('f_dir_sell')
+    .classList
+    .toggle('active',d === 'SELL');
+
+}
+
+
+/* =====================================================
+   BUILD CARD
+===================================================== */
+
+function buildCard(){
+
+  if(
+    !state.entry ||
+    !state.sl
+  ){
+
+    return;
+
+  }
+
+
+  el('cardWrap')
+    .style.display = 'block';
+
+  el('resultCardWrap')
+    .style.display = 'none';
+
+
+  const cardDir =
+    el('card_dir');
+
+
+  cardDir.textContent =
+    state.dir;
+
+  cardDir.className =
+    'dir-badge ' +
+    state.dir.toLowerCase();
+
+
+  el('signalCard').className =
+    'signal-card ' +
+    state.dir.toLowerCase();
+
+
+  el('card_symbol').textContent =
+    state.symbol;
+
+
+  el('card_meta').innerHTML =
+    `TF: <b>${state.tf || '-'}</b> · RISK: <b>${state.risk || '-'}</b>`;
+
+
+  el('card_entry').textContent =
+    fmtRange(state.entry);
+
+
+  el('card_sl').textContent =
+    fmtRange(state.sl);
+
+
+  /* SL PIPS */
+
+  let slMinPips;
+  let slMaxPips;
+
+
+  if(state.dir === 'BUY'){
+
+    slMinPips =
+      Math.abs(
+        (state.entry.lo - state.sl.hi)
+        *
+        PIP_MULT
+      );
+
+    slMaxPips =
+      Math.abs(
+        (state.entry.hi - state.sl.lo)
+        *
+        PIP_MULT
+      );
+
+  }else{
+
+    slMinPips =
+      Math.abs(
+        (state.sl.lo - state.entry.hi)
+        *
+        PIP_MULT
+      );
+
+    slMaxPips =
+      Math.abs(
+        (state.sl.hi - state.entry.lo)
+        *
+        PIP_MULT
+      );
+
+  }
+
+
+  if(slMinPips > slMaxPips){
+
+    const tmp = slMinPips;
+
+    slMinPips = slMaxPips;
+    slMaxPips = tmp;
+
+  }
+
+
+  el('card_sl_pip').textContent =
+    '-' +
+    fmtNum(slMinPips) +
+    ' - ' +
+    fmtNum(slMaxPips) +
+    ' PIPS';
+
+
+  el('sum_slpips').textContent =
+    fmtNum(slMinPips) +
+    ' - ' +
+    fmtNum(slMaxPips);
+
+
+  /* TP TABLE */
+
+  let tableHtml =
+    '<div class="tp-row head">' +
+    '<div>TP</div>' +
+    '<div>PRICE</div>' +
+    '<div>PIPS</div>' +
+    '<div style="text-align:right">RR</div>' +
+    '</div>';
+
+
+  let maxRR = 0;
+
+
+  state.tps.forEach(
+    (tp,idx) => {
+
+      let tpMinPips;
+      let tpMaxPips;
+
+
+      if(state.dir === 'BUY'){
+
+        tpMinPips =
+          Math.abs(
+            (tp.lo - state.entry.hi)
+            *
+            PIP_MULT
+          );
+
+        tpMaxPips =
+          Math.abs(
+            (tp.hi - state.entry.lo)
+            *
+            PIP_MULT
+          );
+
+      }else{
+
+        tpMinPips =
+          Math.abs(
+            (state.entry.lo - tp.hi)
+            *
+            PIP_MULT
+          );
+
+        tpMaxPips =
+          Math.abs(
+            (state.entry.hi - tp.lo)
+            *
+            PIP_MULT
+          );
+
+      }
+
+
+      if(tpMinPips > tpMaxPips){
+
+        const tmp = tpMinPips;
+
+        tpMinPips = tpMaxPips;
+        tpMaxPips = tmp;
+
+      }
+
+
+      const rrMin =
+        slMaxPips > 0
+        ? tpMinPips / slMaxPips
+        : 0;
+
+
+      const rrMax =
+        slMinPips > 0
+        ? tpMaxPips / slMinPips
+        : 0;
+
+
+      if(rrMax > maxRR){
+        maxRR = rrMax;
+      }
+
+
+      tableHtml +=
+
+        `<div class="tp-row">
+          <div class="c1">TP${idx+1}</div>
+          <div class="c2">${fmtRange(tp)}</div>
+          <div class="c3">${fmtNum(tpMinPips)} - ${fmtNum(tpMaxPips)}</div>
+          <div class="c4">${fmtRR(rrMin,rrMax)}</div>
+        </div>`;
+
+    }
+  );
+
+
+  el('tpTable').innerHTML =
+    tableHtml;
+
+
+  el('sum_tpcount').textContent =
+    state.tps.length;
+
+
+  el('sum_maxrr').textContent =
+    maxRR.toFixed(2) + 'R';
+
+
+  updateCardNote();
+
+  updateLiveSession();
+
+  buildResultSelector();
+
+  selectedResult = null;
+
+  manualPrice = null;
+
+  el('manualResultPrice').value = '';
+
+}
+
+
+/* =====================================================
+   RESULT BUTTONS
+===================================================== */
+
+function buildResultSelector(){
+
+  let html = '';
+
+
+  state.tps.forEach(
+    (tp,idx) => {
+
+      const active =
+        selectedResult ===
+        `TP${idx+1}`
+        ? 'active hit-tp'
+        : '';
+
+      html +=
+        `<button
+          class="res-btn ${active}"
+          onclick="selectResult('TP${idx+1}')">
+          TP${idx+1}
+        </button>`;
+
+    }
+  );
+
+
+  const fullActive =
+    selectedResult === 'FULL'
+    ? 'active hit-tp'
+    : '';
+
+  html +=
+    `<button
+      class="res-btn ${fullActive}"
+      onclick="selectResult('FULL')">
+      FULL TP
+    </button>`;
+
+
+  const slActive =
+    selectedResult === 'SL'
+    ? 'active hit-sl'
+    : '';
+
+  html +=
+    `<button
+      class="res-btn ${slActive}"
+      onclick="selectResult('SL')">
+      SL
+    </button>`;
+
+
+  el('resultSelector').innerHTML =
+    html;
+
+}
+
+
+/* =====================================================
+   RESULT SELECT
+===================================================== */
+
+function selectResult(type){
+
+  selectedResult = type;
+
+  manualPrice = null;
+
+  el('manualResultPrice').value = '';
+
+  buildResultSelector();
+
+
+  let targetPrice =
+    state.entry.avg;
+
+
+  if(type === 'SL'){
+
+    targetPrice =
+      state.sl.avg;
+
+  }
+
+  else if(type === 'FULL'){
+
+    if(state.tps.length > 0){
+
+      const lastTp =
+        state.tps[
+          state.tps.length - 1
+        ];
+
+      targetPrice =
+        lastTp.avg;
+
+    }
+
+  }
+
+  else if(type.startsWith('TP')){
+
+    const idx =
+      parseInt(
+        type.replace('TP','')
+      ) - 1;
+
+    if(state.tps[idx]){
+
+      targetPrice =
+        state.tps[idx].avg;
+
+    }
+
+  }
+
+
+  calculateAndShowResult(
+    targetPrice,
+    type
+  );
+
+}
+
+
+/* =====================================================
+   MANUAL RESULT
+===================================================== */
+
+function applyManualResult(){
+
+  const val =
+    el('manualResultPrice')
+    .value
+    .trim()
+    .replace(',','.');
+
+
+  const price =
+    parseFloat(val);
+
+
+  if(
+    isNaN(price) ||
+    price <= 0
+  ){
+
+    alert(
+      'Geçerli bir fiyat gir!'
+    );
+
+    return;
+
+  }
+
+
+  selectedResult = 'MANUAL';
+
+  manualPrice = price;
+
+  buildResultSelector();
+
+  calculateAndShowResult(
+    price,
+    'MANUAL'
+  );
+
+}
+
+
+/* =====================================================
+   RESULT CALCULATION
+===================================================== */
+
+function calculateAndShowResult(
+  resultPrice,
+  type
+){
+
+  if(
+    !state.entry ||
+    !state.sl
+  ){
+
+    return;
+
+  }
+
+
+  el('resultCardWrap')
+    .style.display = 'block';
+
+
+  const entryAvg =
+    state.entry.avg;
+
+
+  let slMinPips;
+  let slMaxPips;
+
+
+  if(state.dir === 'BUY'){
+
+    slMinPips =
+      Math.abs(
+        (state.entry.lo - state.sl.hi)
+        *
+        PIP_MULT
+      );
+
+    slMaxPips =
+      Math.abs(
+        (state.entry.hi - state.sl.lo)
+        *
+        PIP_MULT
+      );
+
+  }else{
+
+    slMinPips =
+      Math.abs(
+        (state.sl.lo - state.entry.hi)
+        *
+        PIP_MULT
+      );
+
+    slMaxPips =
+      Math.abs(
+        (state.sl.hi - state.entry.lo)
+        *
+        PIP_MULT
+      );
+
+  }
+
+
+  if(slMinPips > slMaxPips){
+
+    const tmp = slMinPips;
+
+    slMinPips = slMaxPips;
+    slMaxPips = tmp;
+
+  }
+
+
+  let rewardMin;
+  let rewardMax;
+
+
+  if(state.dir === 'BUY'){
+
+    rewardMin =
+      (resultPrice - state.entry.hi)
+      *
+      PIP_MULT;
+
+    rewardMax =
+      (resultPrice - state.entry.lo)
+      *
+      PIP_MULT;
+
+  }else{
+
+    rewardMin =
+      (state.entry.lo - resultPrice)
+      *
+      PIP_MULT;
+
+    rewardMax =
+      (state.entry.hi - resultPrice)
+      *
+      PIP_MULT;
+
+  }
+
+
+  if(rewardMin > rewardMax){
+
+    const tmp = rewardMin;
+
+    rewardMin = rewardMax;
+    rewardMax = tmp;
+
+  }
+
+
+  const rrMin =
+    slMaxPips > 0
+    ? rewardMin / slMaxPips
+    : 0;
+
+
+  const rrMax =
+    slMinPips > 0
+    ? rewardMax / slMinPips
+    : 0;
+
+
+  const pipsAvg =
+    state.dir === 'BUY'
+
+    ?
+
+    (resultPrice - entryAvg)
+    *
+    PIP_MULT
+
+    :
+
+    (entryAvg - resultPrice)
+    *
+    PIP_MULT;
+
+
+  const isWin =
+    pipsAvg > 0;
+
+  const isLoss =
+    pipsAvg < 0;
+
+
+  const resCard =
+    el('resultCard');
+
+  const resTitle =
+    el('rc_title');
+
+
+  if(
+    type === 'SL' ||
+    isLoss
+  ){
+
+    resCard.className =
+      'result-card loss';
+
+    resTitle.className =
+      'result-title loss';
+
+    resTitle.textContent =
+      type === 'SL'
+      ? 'STOP LOSS HIT ❌'
+      : 'LOSS ❌';
+
+  }
+
+  else if(isWin){
+
+    resCard.className =
+      'result-card win';
+
+    resTitle.className =
+      'result-title win';
+
+    resTitle.textContent =
+      type === 'FULL'
+      ? 'FULL TP HIT ✅'
+      :
+      type.startsWith('TP')
+      ? `${type} HIT ✅`
+      :
+      'PROFIT ✅';
+
+  }
+
+  else{
+
+    resCard.className =
+      'result-card open';
+
+    resTitle.className =
+      'result-title open';
+
+    resTitle.textContent =
+      'NEUTRAL ⚖️';
+
+  }
+
+
+  el('rc_entry').textContent =
+    fmtRange(state.entry);
+
+
+  el('rc_price').textContent =
+    fmtNum(resultPrice);
+
+
+  el('rc_move').textContent =
+    (pipsAvg >= 0 ? '+' : '')
+    +
+    fmtNum(pipsAvg)
+    +
+    ' PIPS';
+
+
+  const pipsEl =
+    el('rc_pips');
+
+
+  pipsEl.textContent =
+    (pipsAvg >= 0 ? '+' : '')
+    +
+    fmtNum(pipsAvg)
+    +
+    ' PIPS';
+
+
+  pipsEl.className =
+    'r-val ' +
+    (
+      pipsAvg > 0
+      ? 'pos'
+      :
+      pipsAvg < 0
+      ? 'neg'
+      :
+      'cyan'
+    );
+
+
+  const rrEl =
+    el('rc_rr');
+
+
+  rrEl.innerHTML =
+    `<span class="rr-number">${fmtRR(rrMin,rrMax)}</span>
+     <span class="rr-unit">R</span>`;
+
+
+  rrEl.className =
+    'r-val rr-value ' +
+    (
+      rrMax > 0
+      ? 'pos'
+      :
+      rrMin < 0
+      ? 'neg'
+      :
+      'cyan'
+    );
+
+
+  el('rc_result').textContent =
+    type;
+
+
+  updateResultNote();
+
+  updateElapsedTime();
+
+}
+
+
+/* =====================================================
+   ELAPSED
+===================================================== */
+
+function formatElapsed(ms){
+
+  if(!ms || ms <= 0){
+    return '-';
+  }
+
+
+  let totalSeconds =
+    Math.floor(ms / 1000);
+
+
+  const days =
+    Math.floor(
+      totalSeconds / 86400
+    );
+
+
+  totalSeconds %= 86400;
+
+
+  const hours =
+    Math.floor(
+      totalSeconds / 3600
+    );
+
+
+  totalSeconds %= 3600;
+
+
+  const minutes =
+    Math.floor(
+      totalSeconds / 60
+    );
+
+
+  const seconds =
+    totalSeconds % 60;
+
+
+  const parts = [];
+
+
+  if(days > 0){
+    parts.push(`${days}g`);
+  }
+
+  if(hours > 0){
+    parts.push(`${hours}sa`);
+  }
+
+  if(minutes > 0){
+    parts.push(`${minutes}dk`);
+  }
+
+  parts.push(`${seconds}sn`);
+
+
+  return parts.join(' ');
+
+}
+
+
+function updateElapsedTime(){
+
+  const elapsed =
+    (
+      state.createdAt &&
+      state.entry &&
+      state.sl
+    )
+
+    ?
+
+    formatElapsed(
+      Date.now() -
+      state.createdAt
+    )
+
+    :
+
+    '-';
+
+
+  el('card_elapsed_time').textContent =
+    elapsed;
+
+
+  el('rc_elapsed_time').textContent =
+    elapsed;
+
+}
+
+
+/* =====================================================
+   IMAGE EXPORT
+===================================================== */
+
+function exportCardAsImage(elementId){
+
+  const btn =
+    elementId === 'signalCard'
+    ? el('exportSignalBtn')
+    : el('exportResultBtn');
+
+
+  const element =
+    el(elementId);
+
+
+  if(!element){
+    return;
+  }
+
+
+  if(!window.htmlToImage){
+
+    alert(
+      'Görsel kütüphanesi yükleniyor...'
+    );
+
+    return;
+
+  }
+
+
+  btn.disabled = true;
+
+  btn.textContent =
+    '⏳ İşleniyor...';
+
+
+  htmlToImage.toPng(
+    element,
+    {
+      quality:.95,
+      pixelRatio:2,
+      cacheBust:true,
+      backgroundColor:'#020408'
+    }
+  )
+
+  .then(dataUrl => {
+
+    const link =
+      document.createElement('a');
+
+    link.href = dataUrl;
+
+    link.download =
+      `${state.symbol}_${elementId}_${Date.now()}.png`;
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    document.body.removeChild(link);
+
+    btn.disabled = false;
+
+    btn.textContent =
+      '📷 GÖRSEL İNDİR';
+
+  })
+
+  .catch(err => {
+
+    console.error(
+      'Export hatası:',
+      err
+    );
+
+    alert(
+      '❌ Görsel indirilemedi.'
+    );
+
+    btn.disabled = false;
+
+    btn.textContent =
+      '📷 GÖRSEL İNDİR';
+
+  });
+
+}
+
+
+/* =====================================================
+   CLEAR
+===================================================== */
+
+function clearAll(){
+
+  state = {
+
+    symbol:'',
+    dir:'BUY',
+    risk:'',
+    tf:'',
+    entry:null,
+    sl:null,
+    tps:[],
+    note:'',
+    resultNote:'',
+    createdAt:null
+
+  };
+
+
+  el('rawSignal').value = '';
+
+  el('cardWrap')
+    .style.display = 'none';
+
+  el('resultCardWrap')
+    .style.display = 'none';
+
+
+  el('m_symbol').value = '';
+  el('m_risk').value = '';
+  el('m_tf').value = '';
+
+
+  el('f_symbol').value = '';
+  el('f_entry').value = '';
+  el('f_sl').value = '';
+  el('f_risk').value = '';
+  el('f_tf').value = '';
+
+
+  for(let i=1;i<=8;i++){
+
+    el('f_tp'+i).value = '';
+
+  }
+
+
+  el('noteInput').value = '';
+  el('formNoteInput').value = '';
+  el('resultNoteInput').value = '';
+  el('manualResultPrice').value = '';
+
+
+  manualDir = null;
+  formDir = 'BUY';
+  selectedResult = null;
+  manualPrice = null;
+
+
+  el('m_dir_buy')
+    .classList
+    .remove('active');
+
+  el('m_dir_sell')
+    .classList
+    .remove('active');
+
+  el('f_dir_buy')
+    .classList
+    .remove('active');
+
+  el('f_dir_sell')
+    .classList
+    .remove('active');
+
+}
+
+
+/* =====================================================
+   LIVE UPDATE
+===================================================== */
+
+setInterval(
+  updateLiveSession,
+  1000
+);
+
+updateLiveSession();
+
+</script>
+
+</body>
+</html>
